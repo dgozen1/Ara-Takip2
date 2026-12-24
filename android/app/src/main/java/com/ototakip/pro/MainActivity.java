@@ -13,6 +13,15 @@ public class MainActivity extends Activity {
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        import android.os.Bundle
+        import com.getcapacitor.BridgeActivity
+
+        class MainActivity : BridgeActivity() {
+        override fun onCreate(savedInstanceState: Bundle?) {
+        registerPlugin(PlayBillingPlugin::class.java)
+        super.onCreate(savedInstanceState)
+    }
+}
         super.onCreate(savedInstanceState);
         webView = new WebView(this);
         setContentView(webView);
