@@ -735,6 +735,36 @@
   </div>
 
   <script>
+    const BillingBridge = {
+      SKU_LIFETIME: 'ototakip_pro_lifetime',
+      SKU_ANNUAL: 'ototakip_pro_annual',
+      plugin() {
+        return window.Capacitor?.Plugins?.PlayBilling || null;
+      },
+      async init(onEntitlementsChange) {
+        const p = this.plugin();
+        if (!p) return;
+        p.addListener('billingUpdate', (ev) => {
+          const products = Array.isArray(ev.products) ? ev.products : (ev.activeProducts || []);
+          onEntitlementsChange({ status: ev.status, products });
+        });
+        await this.restore(onEntitlementsChange);
+      },
+      async buyPro() {
+        const p = this.plugin();
+        if (!p) throw new Error('Play Billing yalnızca Android uygulamasında çalışır.');
+        return p.purchase({ productId: this.SKU_LIFETIME, productType: 'inapp' });
+      },
+      async restore(onEntitlementsChange) {
+        const p = this.plugin();
+        if (!p) return { isPro: false, activeProducts: [] };
+        const res = await p.restorePurchases();
+        if (onEntitlementsChange) {
+          onEntitlementsChange({ status: 'RESTORED', products: res.activeProducts || [] });
+        }
+        return res;
+      }
+    };
     class OtoTakipEngine {
       constructor() {
         this.STORAGE_KEY = 'ototakip_pro_data_v2';
@@ -2267,7 +2297,7 @@
         this.closeModal('modalVehicle');
       }
 
-      openAddFuelModal() {
+        openAddFuelModal() {
         const veh = this.getActiveVehicle();
         document.getElementById('modalFuelTitle').textContent = 'Yakıt / Şarj Alımı Ekle';
         document.getElementById('fEditId').value = '';
@@ -2294,7 +2324,7 @@
         this.openModal('modalFuel');
       }
 
-      openEditFuelModal(fuelId) {
+        openEditFuelModal(fuelId) {
         const fuel = this.data.fuels.find(f => f.id === fuelId);
         if (!fuel) return;
         const veh = this.getActiveVehicle();
