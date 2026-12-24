@@ -2609,6 +2609,9 @@
     }
 
     const app = new OtoTakipEngine();
+    BillingBridge.init((info) => {
+      console.log('Billing durumu:', info);
+    });
   </script>
 </body>
 </html>
